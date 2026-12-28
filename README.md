@@ -122,6 +122,18 @@ seb export   # write the location's automations (incl. ones edited in the web UI
   - A rule mixing devices from two hubs is **Cloud**.
   - `apply` flags any rule whose actual location contradicts the prediction.
 
+## Updating virtual devices from outside (ADR-007)
+
+`POST /api/virtual-devices/{deviceId}/events` sets attributes on a SmartThings virtual device, for example from a Home Assistant automation. It needs a Cloudflare Access service token, a personal token (`x-seb-token`) and the editor role:
+
+```json
+{ "events": [{ "capability": "switch", "attribute": "switch", "value": "on" }] }
+```
+
+Also send `x-seb-install` with the ID of the device's location, which `seb locations` lists (or `installedAppId` in `GET /api/me`). Without it, Sebastian uses your most recently updated location, and the editor role is checked there.
+
+All events in a request cost one SmartThings call, metered as `bridge`.
+
 ## People and locations (ADR-005)
 
 - The first person to sign in is the admin. Admins connect SmartThings locations at `/oauth/start` (each one is a separate install of the same app).

@@ -3,6 +3,7 @@ import {
   type ManagedRule,
   type PlanItem,
   PlanRequest,
+  VirtualDeviceEventsRequest,
 } from '@sebastian/protocol';
 import { authorizeUrl, type InstalledApp, parseScopes } from '@sebastian/st-types';
 import { honoMiddleware } from '@sentry/cloudflare';
@@ -32,6 +33,7 @@ import {
   type User,
 } from './tenancy.js';
 import { devicesFromD1, managedDeviceIds, ruleDeviceIds } from './ui-api.js';
+import { isDeviceId, sendVirtualDeviceEvents } from './virtual-devices.js';
 import { whoami } from './whoami.js';
 import {
   deleteAutomation,
@@ -521,6 +523,28 @@ export function createApp(opts: { accessKeys?: JWTVerifyGetKey } = {}) {
       return c.json({ error: 'not_managed', detail: ruleId }, 404);
     const status = await stubFor(c).status();
     return c.json(await executeRule(stubFor(c), status.locationId ?? '', ruleId));
+  });
+
+  // Outside state (e.g. Home Assistant) → a virtual device's attributes (ADR-007).
+  api.post('/virtual-devices/:deviceId/events', bodyLimit({ maxSize: 32 * 1024 }), async (c) => {
+    const deviceId = c.req.param('deviceId');
+    if (!isDeviceId(deviceId)) throw new PlanError('deviceId must be a UUID');
+    const parsed = VirtualDeviceEventsRequest.safeParse(await c.req.json().catch(() => undefined));
+    if (!parsed.success)
+      throw new PlanError(
+        parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
+      );
+    const res = await sendVirtualDeviceEvents(stubFor(c), deviceId, parsed.data);
+    if (!res.ok)
+      // SmartThings' own message: a missing scope and an unknown device look alike otherwise.
+      return c.json(
+        {
+          error: 'smartthings_rejected',
+          detail: `HTTP ${res.status} ${JSON.stringify(res.body).slice(0, 500)}`,
+        },
+        502,
+      );
+    return c.json({ deviceId, sent: parsed.data.events.length });
   });
 
   app.route('/api', api);

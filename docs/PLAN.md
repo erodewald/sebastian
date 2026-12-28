@@ -370,15 +370,17 @@ This compiles to the following (checked against core-sdk `RuleRequest` types and
 
 **Cloudflare adds:** Worker deploys and DO restarts count as unexpected drops. At ~5 deploys/day, that's about 150 extra reconciles a month, each 1–2 calls. It's negligible, and the 15-minute cap bounds it anyway.
 
+**Bridge** (ADR-007) = one call per outside event, however many attributes it sets. At 30 events a day that's about 900 calls a month, under 1% of the quota. The daily breaker pauses it, so a looping caller can't spend the month's budget.
+
 **Reconcile** = `GET /devices?deviceId=…&includeStatus=true&includeHealth=true`, limited to the devices that managed rules touch. A clean `goodbye` rollover skips reconcile entirely.
 
 **Guardrails** (enforced in InstallDO, so they are atomic):
 
-- **Daily breaker:** when spend passes 1/30 of the remaining monthly budget, `interactive` and `probe` calls pause.
+- **Daily breaker:** when spend passes 1/30 of the remaining monthly budget, `interactive`, `probe` and `bridge` calls pause.
 - **Storm breaker:** at most 6 subscription creates per hour.
 - **402:** halts _all_ calls until a manual `seb resume`.
 - **429:** back off on `x-ratelimit-reset`, parsed defensively, with ±20% jitter.
-- **Categories:** `auth`, `deploy`, `verify`, `reconcile`, `model`, `probe`, `interactive`, `test`.
+- **Categories:** `auth`, `deploy`, `verify`, `reconcile`, `model`, `probe`, `interactive`, `bridge`, `test`.
 
 ## 8. StreamDO (verify-mode SSE supervisor)
 
