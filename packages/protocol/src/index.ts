@@ -175,6 +175,23 @@ export const DevicesResponse = z.object({
 });
 export type DevicesResponse = z.infer<typeof DevicesResponse>;
 
+/** Attribute updates for one virtual device (ADR-007), sent to SmartThings as a single call. */
+export const VirtualDeviceEventsRequest = z.object({
+  events: z
+    .array(
+      z.object({
+        component: z.string().min(1).max(100).default('main'),
+        capability: z.string().min(1).max(200),
+        attribute: z.string().min(1).max(200),
+        value: z.union([z.string().max(1000), z.number(), z.boolean()]),
+        unit: z.string().max(20).optional(),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+export type VirtualDeviceEventsRequest = z.infer<typeof VirtualDeviceEventsRequest>;
+
 /** Messages on the /api/stream WebSocket (StreamDO → browser). */
 export type StreamMessage =
   | {

@@ -46,6 +46,7 @@ describe('formatBudget', () => {
         model: 0,
         probe: 0,
         interactive: 10,
+        bridge: 0,
         test: 0,
       },
       breakers: [{ name: 'halt-402', trippedAt: 0, reason: 'HTTP 402' }],

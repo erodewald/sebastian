@@ -7,6 +7,7 @@ export const CALL_CATEGORIES = [
   'model',
   'probe',
   'interactive',
+  'bridge',
   'test',
 ] as const;
 
@@ -17,7 +18,7 @@ export function isCallCategory(v: unknown): v is CallCategory {
 }
 
 /** Categories paused by the daily breaker. Deploy/verify/reconcile/auth keep running. */
-export const DEFERRABLE_CATEGORIES: readonly CallCategory[] = ['interactive', 'probe'];
+export const DEFERRABLE_CATEGORIES: readonly CallCategory[] = ['interactive', 'probe', 'bridge'];
 
 /** SmartThings Developer Plan quota: calls per month across the whole developer account. */
 export const MONTHLY_QUOTA = 100_000;
