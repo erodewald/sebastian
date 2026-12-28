@@ -130,6 +130,8 @@ seb export   # write the location's automations (incl. ones edited in the web UI
 { "events": [{ "capability": "switch", "attribute": "switch", "value": "on" }] }
 ```
 
+Also send `x-seb-install` with the ID of the device's location, which `seb locations` lists (or `installedAppId` in `GET /api/me`). Without it, Sebastian uses your most recently updated location, and the editor role is checked there.
+
 All events in a request cost one SmartThings call, metered as `bridge`.
 
 ## People and locations (ADR-005)
